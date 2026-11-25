@@ -1,23 +1,23 @@
 
 package simulacao;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import escalonador.Escalonador;
 import gerenciador.GerenciadorProcessos;
+import geradorProcessos.GeradorProcessos;
 import modelo.Processo;
 
 public class MotorSimulacao {
 
     private static final int QUANTUM = 4;
+    private static final int DURACAO_GERACAO = 100;
 
     private GerenciadorProcessos gerenciador;
     private Escalonador escalonador;
+    private GeradorProcessos gerador;
 
     private Nucleo nucleo1;
     private Nucleo nucleo2;
-   
+
     private int relogio;
     private boolean geradorFinalizado;
 
@@ -25,6 +25,14 @@ public class MotorSimulacao {
 
         gerenciador = new GerenciadorProcessos(limiteAdmissao);
         escalonador = new Escalonador();
+
+        gerador = new GeradorProcessos(
+            DURACAO_GERACAO,
+            2, 12,
+            1, 5,
+            "moderate",
+            20261107
+        );
 
         nucleo1 = new Nucleo(1, QUANTUM);
         nucleo2 = new Nucleo(2, QUANTUM);
@@ -41,31 +49,56 @@ public class MotorSimulacao {
         geradorFinalizado = true;
     }
 
+    private void gerarProcessos() {
+
+        if (geradorFinalizado) {
+            return;
+        }
+
+        for (GeradorProcessos.Process processoGerado :
+                gerador.generateAt(relogio)) {
+
+            int id = Integer.parseInt(
+                processoGerado.id.substring(1)
+            );
+
+            Processo processo = new Processo(
+                id,
+                processoGerado.arrivalTime,
+                processoGerado.executionTime,
+                processoGerado.priority
+            );
+
+            gerenciador.adicionarProcesso(processo);
+        }
+
+        if (relogio >= DURACAO_GERACAO - 1) {
+            geradorFinalizado = true;
+        }
+    }
+
     public void avancarTempo() {
 
-        // Admite os processos que já chegaram.
+        gerarProcessos();
+
         gerenciador.admitirProcessos(relogio);
 
-        // Distribui processos disponíveis entre os núcleos.
         distribuirProcessos();
 
-        // Executa os dois núcleos.
         executarNucleo(nucleo1);
         executarNucleo(nucleo2);
 
-        // Avança o relógio da simulação.
         relogio++;
-
-        // Admite novos processos no próximo instante.
-        gerenciador.admitirProcessos(relogio);
     }
 
     private void distribuirProcessos() {
 
-        List<Processo> prontos = gerenciador.getFilaProntos();
-
         if (nucleo1.estaLivre()) {
-            Processo processo = escalonador.selecionarProcesso(prontos);
+
+            Processo processo =
+                escalonador.selecionarProcesso(
+                    gerenciador.getFilaProntos()
+                );
 
             if (processo != null) {
                 nucleo1.atribuirProcesso(processo, relogio);
@@ -73,7 +106,11 @@ public class MotorSimulacao {
         }
 
         if (nucleo2.estaLivre()) {
-            Processo processo = escalonador.selecionarProcesso(prontos);
+
+            Processo processo =
+                escalonador.selecionarProcesso(
+                    gerenciador.getFilaProntos()
+                );
 
             if (processo != null) {
                 nucleo2.atribuirProcesso(processo, relogio);

@@ -35,16 +35,7 @@ public class TelaPrincipal extends JFrame {
 
     public TelaPrincipal() {
 
-        motor = new MotorSimulacao(10);
-
-        // Processos temporários para testar o simulador
-        motor.adicionarProcesso(new Processo(1, 0, 8, 2));
-        motor.adicionarProcesso(new Processo(2, 0, 5, 1));
-        motor.adicionarProcesso(new Processo(3, 2, 6, 3));
-        motor.adicionarProcesso(new Processo(4, 3, 4, 1));
-        motor.adicionarProcesso(new Processo(5, 5, 7, 2));
-
-        motor.finalizarGerador();
+        motor = new MotorSimulacao(3);
 
         setTitle("Simulador de Escalonamento de Processos");
         setSize(900, 600);
