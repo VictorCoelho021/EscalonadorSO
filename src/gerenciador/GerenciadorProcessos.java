@@ -1,88 +1,56 @@
-
 package gerenciador;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-
 import modelo.Processo;
 
 public class GerenciadorProcessos {
-
-    private List<Processo> filaExterna;
-    private List<Processo> filaProntos;
-    private List<Processo> processosConcluidos;
-
-    private int limiteAdmissao;
-    private int totalAdmitidos;
+    private final List<Processo> filaExterna = new ArrayList<>();
+    private final List<Processo> filaProntos = new ArrayList<>();
+    private final List<Processo> processosConcluidos = new ArrayList<>();
+    private final int limiteAdmissao;
+    private int admitidosAtivos;
+    private int totalAdmitidosHistorico;
 
     public GerenciadorProcessos(int limiteAdmissao) {
+        if (limiteAdmissao < 1) throw new IllegalArgumentException("O limite deve ser maior que zero.");
         this.limiteAdmissao = limiteAdmissao;
-
-        filaExterna = new ArrayList<>();
-        filaProntos = new ArrayList<>();
-        processosConcluidos = new ArrayList<>();
-
-        totalAdmitidos = 0;
     }
 
     public void adicionarProcesso(Processo processo) {
-        filaExterna.add(processo);
+        if (processo != null) filaExterna.add(processo);
     }
 
     public void admitirProcessos(int tempoAtual) {
-
-        while (!filaExterna.isEmpty()
-                && totalAdmitidos < limiteAdmissao) {
-
+        while (!filaExterna.isEmpty() && admitidosAtivos < limiteAdmissao) {
             Processo processo = filaExterna.get(0);
-
-            if (processo.getTempoChegada() > tempoAtual) {
-                break;
-            }
-
+            if (processo.getTempoChegada() > tempoAtual) break;
             filaExterna.remove(0);
             filaProntos.add(processo);
-
-            totalAdmitidos++;
+            admitidosAtivos++;
+            totalAdmitidosHistorico++;
         }
     }
 
     public void liberarVaga() {
-        if (totalAdmitidos > 0) {
-            totalAdmitidos--;
-        }
+        if (admitidosAtivos > 0) admitidosAtivos--;
     }
 
     public void concluirProcesso(Processo processo) {
-        processosConcluidos.add(processo);
-        liberarVaga();
+        if (processo != null) {
+            processosConcluidos.add(processo);
+            liberarVaga();
+        }
     }
 
-    public List<Processo> getFilaExterna() {
-        return filaExterna;
-    }
-
-    public List<Processo> getFilaProntos() {
-        return filaProntos;
-    }
-
-    public List<Processo> getProcessosConcluidos() {
-        return processosConcluidos;
-    }
-
-    public int getTotalAdmitidos() {
-        return totalAdmitidos;
-    }
-
-    public int getTotalNaFilaExterna() {
-        return filaExterna.size();
-    }
-
-    public int getTotalProntos() {
-        return filaProntos.size();
-    }
-
-    public int getTotalConcluidos() {
-        return processosConcluidos.size();
-    }
+    public List<Processo> getFilaExterna() { return Collections.unmodifiableList(filaExterna); }
+    public List<Processo> getFilaProntos() { return filaProntos; }
+    public List<Processo> getProcessosConcluidos() { return Collections.unmodifiableList(processosConcluidos); }
+    public int getTotalAdmitidos() { return totalAdmitidosHistorico; }
+    public int getAdmitidosAtivos() { return admitidosAtivos; }
+    public int getLimiteAdmissao() { return limiteAdmissao; }
+    public int getTotalNaFilaExterna() { return filaExterna.size(); }
+    public int getTotalProntos() { return filaProntos.size(); }
+    public int getTotalConcluidos() { return processosConcluidos.size(); }
 }

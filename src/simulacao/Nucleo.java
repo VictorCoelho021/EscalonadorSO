@@ -1,88 +1,58 @@
-
 package simulacao;
 
 import modelo.Processo;
 
 public class Nucleo {
-
-    private int id;
+    private final int id;
     private Processo processoAtual;
-
-    private int tempoQuantum;
+    private final int tempoQuantum;
     private int quantumRestante;
-
     private int tempoOcupado;
 
     public Nucleo(int id, int tempoQuantum) {
         this.id = id;
         this.tempoQuantum = tempoQuantum;
         this.quantumRestante = tempoQuantum;
-        this.tempoOcupado = 0;
     }
 
-    public boolean estaLivre() {
-        return processoAtual == null;
-    }
+    public boolean estaLivre() { return processoAtual == null; }
 
     public void atribuirProcesso(Processo processo, int tempoAtual) {
+        if (processoAtual != null) throw new IllegalStateException("Núcleo já está ocupado.");
         processoAtual = processo;
         quantumRestante = tempoQuantum;
-
-        if (processoAtual != null) {
-            processoAtual.registrarInicio(tempoAtual);
-        }
+        if (processo != null) processo.registrarInicio(tempoAtual);
     }
 
+    /** Executa uma unidade de tempo. Retorna o processo se concluiu ou esgotou o quantum. */
     public Processo executar(int tempoAtual) {
-
-        if (processoAtual == null) {
-            return null;
-        }
-
+        if (processoAtual == null) return null;
         processoAtual.executar();
-
         quantumRestante--;
         tempoOcupado++;
 
         if (processoAtual.terminou()) {
-            Processo concluido = processoAtual;
-            concluido.registrarConclusao(tempoAtual + 1);
-
-            processoAtual = null;
-            quantumRestante = tempoQuantum;
-
-            return concluido;
+            Processo finalizado = processoAtual;
+            finalizado.registrarConclusao(tempoAtual + 1);
+            liberar();
+            return finalizado;
         }
-
         if (quantumRestante == 0) {
-            quantumRestante = tempoQuantum;
-
             Processo interrompido = processoAtual;
-            processoAtual = null;
-
+            liberar();
             return interrompido;
         }
-
         return null;
     }
 
-    public int getId() {
-        return id;
+    private void liberar() {
+        processoAtual = null;
+        quantumRestante = tempoQuantum;
     }
 
-    public Processo getProcessoAtual() {
-        return processoAtual;
-    }
-
-    public int getQuantumRestante() {
-        return quantumRestante;
-    }
-
-    public int getTempoOcupado() {
-        return tempoOcupado;
-    }
-
-    public int getTempoQuantum() {
-        return tempoQuantum;
-    }
+    public int getId() { return id; }
+    public Processo getProcessoAtual() { return processoAtual; }
+    public int getQuantumRestante() { return quantumRestante; }
+    public int getTempoOcupado() { return tempoOcupado; }
+    public int getTempoQuantum() { return tempoQuantum; }
 }
