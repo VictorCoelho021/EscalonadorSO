@@ -12,7 +12,7 @@ import modelo.Processo;
 
 public class MotorSimulacao {
 	public static final int QUANTUM = 4;
-	public static final int DURACAO_GERACAO_PADRAO = 100;
+	public static final int DURACAO_GERACAO_PADRAO = 100000;
 
 	private final GerenciadorProcessos gerenciador;
 	private final Escalonador escalonador;
