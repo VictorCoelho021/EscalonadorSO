@@ -24,7 +24,6 @@ public class Nucleo {
         if (processo != null) processo.registrarInicio(tempoAtual);
     }
 
-    /** Executa uma unidade de tempo. Retorna o processo se concluiu ou esgotou o quantum. */
     public Processo executar(int tempoAtual) {
         if (processoAtual == null) return null;
         processoAtual.executar();
